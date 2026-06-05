@@ -1,0 +1,14 @@
+use actix_web::web;
+
+use crate::handlers;
+
+
+pub fn config(cfg : &mut web::ServiceConfig) {
+    cfg.service(
+        web::scope("api")
+        .service(
+            web::scope("auth")
+            .route("register", web::post().to(handlers::auth_handler::register))
+        )
+    );
+}
