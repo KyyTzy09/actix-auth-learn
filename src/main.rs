@@ -5,6 +5,7 @@ use sqlx::mysql::MySqlPoolOptions;
 
 mod handlers;
 mod services;
+mod repositories;
 mod lib;
 pub mod models;
 pub mod routes;

@@ -4,16 +4,17 @@ use validator::Validate;
 use crate::{
     lib::{self, Response, hash_password},
     models::user_model,
+    repositories::user_repository,
     validations::auth_validation,
 };
 
 pub struct AuthService {
-    pool: sqlx::MySqlPool,
+    user_repo: user_repository::UserRepository,
 }
 
 impl AuthService {
-    pub fn new(pool: sqlx::MySqlPool) -> Self {
-        Self { pool }
+    pub fn new(user_repo: user_repository::UserRepository) -> Self {
+        Self {  user_repo }
     }
 
     pub async fn register(&self, user: auth_validation::RegisterRequest) -> HttpResponse {
@@ -27,12 +28,10 @@ impl AuthService {
 
         let new_user_id = uuid::Uuid::new_v4().to_string();
 
-        let existing_user_result = sqlx::query_as(
-            "SELECT id, email, password AS hashed_password FROM users WHERE email = ? LIMIT 1",
-        )
-        .bind(&user.email)
-        .fetch_optional(&self.pool)
-        .await;
+        let existing_user_result = self
+            .user_repo
+            .find_user_by_email(&user.email)
+            .await;
 
         let existing_user: Option<user_model::UserByEmailResponse> = match existing_user_result {
             Ok(user_opt) => user_opt,
@@ -55,15 +54,10 @@ impl AuthService {
             }
             None => {
                 let hashed_password = hash_password(&user.password);
-                let insert_result = sqlx::query(
-                    "INSERT INTO users (id, username, email, password) VALUES (?, ?, ?, ?)",
-                )
-                .bind(new_user_id)
-                .bind(&user.username)
-                .bind(&user.email)
-                .bind(&hashed_password)
-                .execute(&self.pool)
-                .await;
+                let insert_result = self
+                    .user_repo
+                    .create_user(&new_user_id, &user.email, &hashed_password, &user.username)
+                    .await;
 
                 if let Err(err) = insert_result {
                     return HttpResponse::InternalServerError().json(Response::<String> {
@@ -91,12 +85,10 @@ impl AuthService {
             });
         }
 
-        let existing_user_result = sqlx::query_as(
-            "SELECT id, email, password AS hashed_password FROM users WHERE email = ? LIMIT 1",
-        )
-        .bind(&user.email)
-        .fetch_optional(&self.pool)
-        .await;
+        let existing_user_result = self
+            .user_repo
+            .find_user_by_email(&user.email)
+            .await;
 
         let existing_user: Option<user_model::UserByEmailResponse> = match existing_user_result {
             Ok(user_opt) => user_opt,
