@@ -4,6 +4,7 @@ use actix_web::{App, HttpServer, web};
 use sqlx::mysql::MySqlPoolOptions;
 
 mod handlers;
+mod services;
 mod lib;
 pub mod models;
 pub mod routes;
