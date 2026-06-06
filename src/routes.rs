@@ -10,6 +10,7 @@ pub fn config(cfg : &mut web::ServiceConfig) {
             web::scope("auth")
             .route("register", web::post().to(handlers::auth_handler::register))
             .route("login", web::post().to(handlers::auth_handler::login))
+            .route("me", web::get().to(handlers::auth_handler::me))
         )
     );
 }

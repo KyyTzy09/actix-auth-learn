@@ -1,12 +1,10 @@
 use std::future::ready;
-
 use actix_web::{FromRequest, error::ErrorUnauthorized};
-
 use crate::lib::verify_jwt;
 
 
-struct AuthMiddleware {
-    user_id: String
+pub struct AuthMiddleware {
+    pub user_id: String
 }
 
 impl FromRequest for AuthMiddleware {
