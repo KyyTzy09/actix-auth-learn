@@ -8,6 +8,7 @@ mod lib;
 pub mod models;
 pub mod routes;
 mod validations;
+mod middlewares;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
